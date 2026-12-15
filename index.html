@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>大橋國小 親師訊息</title>
+<meta name="theme-color" content="#1f7a5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="大橋親師訊息">
+<style>
+  :root { --bg:#f4f6f5; --card:#fff; --ink:#1f2a27; --muted:#66736f; --line:#dfe5e3; --main:#1f7a5c; --soft:#e3f2ec; --warn:#b54708; --warn-soft:#fef0e1; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif; }
+  button { font:inherit; }
+  header { background:var(--main); color:#fff; padding:calc(14px + env(safe-area-inset-top)) 16px 14px; position:sticky; top:0; z-index:5; }
+  header .in { max-width:720px; margin:0 auto; display:flex; align-items:center; gap:10px; }
+  header h1 { margin:0; font-size:18px; flex:1; }
+  header button { background:rgba(255,255,255,.16); color:#fff; border:0; border-radius:8px; padding:6px 12px; cursor:pointer; }
+  main { max-width:720px; margin:0 auto; padding:14px 16px 40px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+  .card h2 { font-size:16px; margin:0 0 8px; }
+  .muted { color:var(--muted); font-size:14px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { position:relative; }
+  .chip input { position:absolute; opacity:0; }
+  .chip span { display:inline-block; padding:8px 16px; border:1px solid var(--line); border-radius:999px; background:#fff; cursor:pointer; user-select:none; }
+  .chip input:checked + span { background:var(--main); color:#fff; border-color:var(--main); }
+  .chip input:focus-visible + span { outline:2px solid var(--main); outline-offset:2px; }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:10px; padding:10px 16px; cursor:pointer; }
+  .btn.primary { background:var(--main); color:#fff; border-color:var(--main); font-weight:600; }
+  .notice { background:var(--warn-soft); color:var(--warn); border-radius:10px; padding:10px 12px; font-size:14px; }
+  .ok { background:var(--soft); color:var(--main); border-radius:10px; padding:10px 12px; font-size:14px; }
+  .msg { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:12px; scroll-margin-top:80px; }
+  .msg.new { border-left:4px solid var(--main); }
+  .msg.hl { box-shadow:0 0 0 3px var(--main); }
+  .msg .meta { font-size:13px; color:var(--muted); display:flex; gap:8px; flex-wrap:wrap; }
+  .msg .tag { background:var(--soft); color:var(--main); border-radius:999px; padding:0 8px; font-weight:600; }
+  .msg h3 { font-size:17px; margin:6px 0; }
+  .msg .body { white-space:pre-wrap; word-break:break-word; }
+  .msg .body a { color:var(--main); }
+  .msg .sig { text-align:right; color:var(--muted); margin-top:10px; font-size:14px; }
+  .imgs { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; margin-top:10px; }
+  .imgs a { display:block; aspect-ratio:1; border-radius:10px; overflow:hidden; background:#eef1f0; }
+  .imgs img { width:100%; height:100%; object-fit:cover; display:block; }
+  .imgs.one { grid-template-columns:1fr; }
+  .imgs.one a { aspect-ratio:auto; }
+  .imgs.one img { height:auto; max-height:70vh; object-fit:contain; }
+  .pdfs { display:grid; gap:8px; margin-top:10px; }
+  .pdfs a { display:flex; gap:10px; align-items:center; padding:10px 12px; border:1px solid var(--line); border-radius:10px; color:var(--ink); text-decoration:none; }
+  .pdfs .ico { background:#fde8e7; color:#b42318; font-weight:700; font-size:12px; border-radius:6px; padding:6px 8px; }
+  .empty { text-align:center; color:var(--muted); padding:30px 0; }
+  .hidden { display:none !important; }
+  ol.steps { padding-left:20px; margin:8px 0; }
+</style>
+</head>
+<body>
+<header><div class="in"><h1>大橋國小 親師訊息</h1><button id="setBtn" aria-label="設定">設定</button></div></header>
+<main>
+  <!-- 第一次使用 / 設定 -->
+  <section id="setup" class="card hidden">
+    <h2>您的孩子讀幾年級？</h2>
+    <p class="muted">可複選。只會收到這些年級和全校的訊息。</p>
+    <div class="chips" id="gradeChips"></div>
+    <div style="margin-top:14px"><button class="btn primary" id="saveGrades">確定</button></div>
+  </section>
+
+  <!-- 通知狀態 -->
+  <section id="push" class="card hidden"></section>
+
+  <div id="list"><p class="empty">載入中…</p></div>
+</main>
+
+<script>
+  // ↓↓↓ 請改成 Apps Script 網頁應用程式的部署網址（/exec 結尾）
+  const API_URL = 'https://script.google.com/macros/s/請貼上部署ID/exec';
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
+  };
+  let GRADES = store.get('grades', null);
+  let swReg = null;
+
+  // ===== 年級 =====
+  $('gradeChips').innerHTML = [1,2,3,4,5,6].map(g => `<label class="chip"><input type="checkbox" value="${g}"><span>${g} 年級</span></label>`).join('');
+  function openSetup() {
+    $('setup').classList.remove('hidden');
+    $('gradeChips').querySelectorAll('input').forEach(x => x.checked = !!(GRADES && GRADES.indexOf(Number(x.value)) >= 0));
+    $('setup').scrollIntoView({ behavior: 'smooth' });
+  }
+  $('setBtn').onclick = () => $('setup').classList.contains('hidden') ? openSetup() : $('setup').classList.add('hidden');
+  $('saveGrades').onclick = async () => {
+    const g = [...$('gradeChips').querySelectorAll('input:checked')].map(x => Number(x.value));
+    if (!g.length) return alert('請至少選一個年級');
+    GRADES = g; store.set('grades', g);
+    $('setup').classList.add('hidden');
+    const sub = swReg && await swReg.pushManager.getSubscription().catch(() => null);
+    if (sub) await sendSub(sub).catch(() => {});
+    renderPush(); load();
+  };
+
+  // ===== 通知 =====
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const inApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
+  const pushOK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+  function b64ToBytes(b64) {
+    const pad = '='.repeat((4 - b64.length % 4) % 4);
+    const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(raw, c => c.charCodeAt(0));
+  }
+
+  async function post(body) {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || '連線失敗');
+    return j;
+  }
+  function sendSub(sub) {
+    store.set('subSync', Date.now());
+    return post({ action: 'subscribe', sub: sub.toJSON(), grades: GRADES || 'all', ua: ua.slice(0, 120) });
+  }
+
+  async function enablePush() {
+    if (!swReg) { alert('瀏覽器尚未準備好，請重新整理後再試。'); return; }
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { renderPush(); return; }
+      const r = await fetch(API_URL + '?api=vapid').then(x => x.json());
+      if (!r.ok || !r.key) throw new Error('取得金鑰失敗');
+      let sub = await swReg.pushManager.getSubscription();
+      if (sub) await sub.unsubscribe().catch(() => {});
+      sub = await swReg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(r.key) });
+      store.set('vapid', r.key);
+      await sendSub(sub);
+      store.set('pushOn', true);
+    } catch (e) { alert('開啟通知失敗：' + e.message + '\n請稍後再試一次。'); }
+    renderPush();
+  }
+
+  async function disablePush() {
+    if (!confirm('關閉後就不會再收到學校通知（網頁上仍可查看訊息）。確定關閉？')) return;
+    const sub = await swReg.pushManager.getSubscription().catch(() => null);
+    if (sub) { await post({ action: 'unsubscribe', sub: sub.toJSON() }).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
+    store.set('pushOn', false);
+    renderPush();
+  }
+
+  async function renderPush() {
+    const box = $('push');
+    box.classList.remove('hidden');
+    if (inApp) {
+      box.innerHTML = `<h2>收不到通知？</h2><div class="notice">您是從 LINE 或 Facebook 裡開啟的。請點右上角「⋯」選「用預設瀏覽器開啟」（iPhone 選 Safari、Android 選 Chrome），才能開啟通知。</div>`;
+      return;
+    }
+    if (isIOS && !standalone) {
+      box.innerHTML = `<h2>iPhone 開啟通知的方法</h2>
+        <ol class="steps"><li>用 <b>Safari</b> 開啟本頁</li><li>按下方的「分享」按鈕 <span aria-hidden="true">⬆︎</span></li><li>選「<b>加入主畫面</b>」</li><li>回到主畫面，點「大橋親師訊息」圖示打開，再按「開啟訊息通知」</li></ol>
+        <p class="muted">需要 iOS 16.4 以上。不加入主畫面也可以直接在這裡看訊息。</p>`;
+      return;
+    }
+    if (!pushOK) {
+      box.innerHTML = `<div class="notice">這個瀏覽器不支援通知，請改用 Chrome（Android）或 Safari（iPhone）。您仍可在這裡查看訊息。</div>`;
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      box.innerHTML = `<h2>通知已被封鎖</h2><div class="notice">請到手機的「設定」→ 通知（或瀏覽器的網站設定），允許本網站通知後重新整理。</div>`;
+      return;
+    }
+    const sub = swReg && await swReg.pushManager.getSubscription().catch(() => null);
+    const gl = GRADES ? GRADES.map(g => g + '年級').join('、') : '全部年級';
+    if (sub && Notification.permission === 'granted') {
+      box.innerHTML = `<div class="ok">✓ 已開啟通知：${esc(gl)} 與全校訊息</div>
+        <div style="margin-top:8px"><button class="btn" id="offBtn" style="font-size:14px;padding:6px 12px">關閉通知</button></div>`;
+      $('offBtn').onclick = disablePush;
+    } else {
+      box.innerHTML = `<h2>接收學校通知</h2><p class="muted">開啟後，學校發布 ${esc(gl)} 或全校訊息時，手機會跳出通知。</p>
+        <button class="btn primary" id="onBtn">開啟訊息通知</button>`;
+      $('onBtn').onclick = enablePush;
+    }
+  }
+
+  /** 每次打開都確認訂閱還在（金鑰更換或瀏覽器重設時自動補上）*/
+  async function keepAlive() {
+    if (!swReg || Notification.permission !== 'granted' || !store.get('pushOn', false)) return;
+    try {
+      let sub = await swReg.pushManager.getSubscription();
+      if (!sub) {
+        const key = store.get('vapid', null);
+        if (!key) return;
+        sub = await swReg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+        await sendSub(sub);
+      } else if (Date.now() - store.get('subSync', 0) > 7 * 86400000) {
+        await sendSub(sub);
+      }
+    } catch (_) {}
+  }
+
+  // ===== 訊息列表 =====
+  function linkify(s) { return esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+  function fmt(t) {
+    const d = new Date(t), p = n => String(n).padStart(2, '0'), w = '日一二三四五六'[d.getDay()];
+    return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}（${w}）${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+  function gl(g) { return g === 'all' ? '全校' : g.map(x => x + '年級').join('、'); }
+  const img = (id, w) => `https://lh3.googleusercontent.com/d/${id}=w${w}`;
+  const view = (id) => `https://drive.google.com/file/d/${id}/view`;
+
+  function render(list) {
+    if (!list.length) { $('list').innerHTML = '<p class="empty">目前沒有訊息。</p>'; return; }
+    const seen = store.get('seen', 0);
+    $('list').innerHTML = list.map(m => {
+      const imgs = m.files.filter(f => /^image\//.test(f.mime)), pdfs = m.files.filter(f => !/^image\//.test(f.mime));
+      return `<article class="msg ${m.time > seen ? 'new' : ''}" id="m-${esc(m.id)}">
+        <div class="meta"><span class="tag">${esc(gl(m.grades))}</span><span>${fmt(m.time)}</span></div>
+        <h3>${esc(m.title)}</h3>
+        ${m.body ? `<div class="body">${linkify(m.body)}</div>` : ''}
+        ${imgs.length ? `<div class="imgs ${imgs.length === 1 ? 'one' : ''}">${imgs.map(f => `<a href="${img(f.id, 2000)}" target="_blank" rel="noopener"><img loading="lazy" alt="${esc(f.name)}" src="${img(f.id, imgs.length === 1 ? 1200 : 400)}"></a>`).join('')}</div>` : ''}
+        ${pdfs.length ? `<div class="pdfs">${pdfs.map(f => `<a href="${view(f.id)}" target="_blank" rel="noopener"><span class="ico">PDF</span><span>${esc(f.name)}</span></a>`).join('')}</div>` : ''}
+        <div class="sig">大橋國小 ${esc(m.unit)}</div>
+      </article>`;
+    }).join('');
+    store.set('seen', list[0].time);
+    focusHash();
+  }
+
+  function focusHash() {
+    const m = /m=([\w-]+)/.exec(location.hash);
+    const el = m && document.getElementById('m-' + m[1]);
+    if (el) { el.classList.add('hl'); el.scrollIntoView({ block: 'start' }); setTimeout(() => el.classList.remove('hl'), 3000); }
+  }
+
+  async function load() {
+    const cached = store.get('cache', null);
+    if (cached) render(cached);
+    try {
+      const q = GRADES ? GRADES.join(',') : '';
+      const r = await fetch(`${API_URL}?api=list&grades=${encodeURIComponent(q)}`).then(x => x.json());
+      if (!r.ok) throw new Error(r.error);
+      store.set('cache', r.messages);
+      render(r.messages);
+    } catch (e) {
+      if (!cached) $('list').innerHTML = '<p class="empty">暫時無法載入訊息，請稍後下拉重新整理。</p>';
+    }
+  }
+
+  window.addEventListener('hashchange', focusHash);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+
+  // ===== 啟動 =====
+  (async function start() {
+    if ('serviceWorker' in navigator) {
+      try { swReg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; } catch (_) {}
+    }
+    if (!GRADES) openSetup();
+    renderPush();
+    keepAlive();
+    load();
+  })();
+</script>
+</body>
+</html>
