@@ -1,5 +1,5 @@
 // 大橋國小 親師訊息 — Service Worker（接收推播、點通知開啟訊息）
-const SHELL = 'shell-v1';
+const SHELL = 'shell-v2';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(['./', 'index.html', 'icon-192.png'])).catch(() => {}));

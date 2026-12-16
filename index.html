@@ -9,73 +9,135 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="大橋親師訊息">
 <style>
-  :root { --bg:#f4f6f5; --card:#fff; --ink:#1f2a27; --muted:#66736f; --line:#dfe5e3; --main:#1f7a5c; --soft:#e3f2ec; --warn:#b54708; --warn-soft:#fef0e1; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif; }
-  button { font:inherit; }
-  header { background:var(--main); color:#fff; padding:calc(14px + env(safe-area-inset-top)) 16px 14px; position:sticky; top:0; z-index:5; }
-  header .in { max-width:720px; margin:0 auto; display:flex; align-items:center; gap:10px; }
-  header h1 { margin:0; font-size:18px; flex:1; }
-  header button { background:rgba(255,255,255,.16); color:#fff; border:0; border-radius:8px; padding:6px 12px; cursor:pointer; }
-  main { max-width:720px; margin:0 auto; padding:14px 16px 40px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
-  .card h2 { font-size:16px; margin:0 0 8px; }
-  .muted { color:var(--muted); font-size:14px; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  :root { --bg:#f4f6f5; --card:#fff; --ink:#1f2a27; --muted:#5f6c68; --line:#dfe5e3; --main:#1f7a5c; --main-dk:#155a43; --soft:#e3f2ec; --warn:#b54708; --warn-soft:#fef0e1; --gold:#f2aa3c; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; }
+  body { background:var(--bg); color:var(--ink); font:17px/1.65 system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif; }
+  button { font:inherit; color:inherit; }
+  header { background:var(--main); color:#fff; padding:calc(12px + env(safe-area-inset-top)) 16px 12px; position:sticky; top:0; z-index:5; }
+  header .in { max-width:720px; margin:0 auto; display:flex; align-items:center; gap:8px; min-height:40px; }
+  header h1 { margin:0; font-size:19px; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hbtn { background:rgba(255,255,255,.16); color:#fff; border:0; border-radius:10px; padding:7px 14px; cursor:pointer; font-size:16px; white-space:nowrap; }
+  .bell { width:40px; height:40px; padding:0; border-radius:50%; display:grid; place-items:center; font-size:20px; position:relative; }
+  .bell.on { background:var(--gold); }
+  .bell.off::after { content:""; position:absolute; width:26px; height:3px; background:#ff6b5e; border-radius:2px; transform:rotate(-45deg); }
+  main { max-width:720px; margin:0 auto; padding:14px 16px calc(40px + env(safe-area-inset-bottom)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:14px; }
+  .card h2 { font-size:18px; margin:0 0 6px; }
+  .muted { color:var(--muted); font-size:15px; }
+  .chips { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
   .chip { position:relative; }
   .chip input { position:absolute; opacity:0; }
-  .chip span { display:inline-block; padding:8px 16px; border:1px solid var(--line); border-radius:999px; background:#fff; cursor:pointer; user-select:none; }
+  .chip span { display:inline-block; padding:10px 18px; border:1px solid var(--line); border-radius:999px; background:#fff; cursor:pointer; user-select:none; }
   .chip input:checked + span { background:var(--main); color:#fff; border-color:var(--main); }
   .chip input:focus-visible + span { outline:2px solid var(--main); outline-offset:2px; }
-  .btn { border:1px solid var(--line); background:#fff; border-radius:10px; padding:10px 16px; cursor:pointer; }
-  .btn.primary { background:var(--main); color:#fff; border-color:var(--main); font-weight:600; }
-  .notice { background:var(--warn-soft); color:var(--warn); border-radius:10px; padding:10px 12px; font-size:14px; }
-  .ok { background:var(--soft); color:var(--main); border-radius:10px; padding:10px 12px; font-size:14px; }
-  .msg { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:12px; scroll-margin-top:80px; }
-  .msg.new { border-left:4px solid var(--main); }
+  .btn { border:1px solid var(--line); background:#fff; border-radius:12px; padding:11px 18px; cursor:pointer; }
+  .btn.primary { background:var(--main); color:#fff; border-color:var(--main); font-weight:700; }
+  .btn.block { display:block; width:100%; text-align:center; }
+  .btn:disabled { opacity:.55; }
+  .notice { background:var(--warn-soft); color:var(--warn); border-radius:12px; padding:12px 14px; font-size:15px; }
+  .ok { background:var(--soft); color:var(--main); border-radius:12px; padding:12px 14px; font-size:15px; font-weight:600; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+  .msg { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:12px; scroll-margin-top:80px; }
+  .msg.new { border-left:5px solid var(--main); }
   .msg.hl { box-shadow:0 0 0 3px var(--main); }
-  .msg .meta { font-size:13px; color:var(--muted); display:flex; gap:8px; flex-wrap:wrap; }
-  .msg .tag { background:var(--soft); color:var(--main); border-radius:999px; padding:0 8px; font-weight:600; }
-  .msg h3 { font-size:17px; margin:6px 0; }
+  .msg .meta { font-size:14px; color:var(--muted); display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .msg .tag { background:var(--soft); color:var(--main); border-radius:999px; padding:0 10px; font-weight:700; }
+  .msg h3 { font-size:19px; margin:8px 0; line-height:1.45; }
   .msg .body { white-space:pre-wrap; word-break:break-word; }
   .msg .body a { color:var(--main); }
-  .msg .sig { text-align:right; color:var(--muted); margin-top:10px; font-size:14px; }
-  .imgs { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; margin-top:10px; }
-  .imgs a { display:block; aspect-ratio:1; border-radius:10px; overflow:hidden; background:#eef1f0; }
+  .msg .sig { text-align:right; color:var(--muted); margin-top:12px; font-size:15px; }
+  .imgs { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; margin-top:12px; }
+  .imgs a { display:block; aspect-ratio:1; border-radius:12px; overflow:hidden; background:#eef1f0; }
   .imgs img { width:100%; height:100%; object-fit:cover; display:block; }
   .imgs.one { grid-template-columns:1fr; }
   .imgs.one a { aspect-ratio:auto; }
   .imgs.one img { height:auto; max-height:70vh; object-fit:contain; }
-  .pdfs { display:grid; gap:8px; margin-top:10px; }
-  .pdfs a { display:flex; gap:10px; align-items:center; padding:10px 12px; border:1px solid var(--line); border-radius:10px; color:var(--ink); text-decoration:none; }
-  .pdfs .ico { background:#fde8e7; color:#b42318; font-weight:700; font-size:12px; border-radius:6px; padding:6px 8px; }
-  .empty { text-align:center; color:var(--muted); padding:30px 0; }
+  .pdfs { display:grid; gap:8px; margin-top:12px; }
+  .pdfs a { display:flex; gap:12px; align-items:center; padding:12px 14px; border:1px solid var(--line); border-radius:12px; color:var(--ink); text-decoration:none; }
+  .pdfs .ico { background:#fde8e7; color:#b42318; font-weight:700; font-size:13px; border-radius:6px; padding:6px 8px; flex:none; }
+  .empty { text-align:center; color:var(--muted); padding:32px 0; }
   .hidden { display:none !important; }
-  ol.steps { padding-left:20px; margin:8px 0; }
+  .toast { position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#1f2a27; color:#fff; padding:12px 18px; border-radius:12px; max-width:90vw; z-index:30; font-size:15px; text-align:center; }
+
+  /* 加到主畫面引導 */
+  .sheet-bg { position:fixed; inset:0; background:rgba(20,30,27,.45); z-index:20; display:flex; align-items:flex-end; justify-content:center; }
+  .sheet { background:#fff; width:100%; max-width:560px; border-radius:22px 22px 0 0; padding:20px 20px calc(20px + env(safe-area-inset-bottom)); max-height:88vh; overflow:auto; box-shadow:0 -8px 30px rgba(0,0,0,.15); }
+  .sheet-top { display:flex; gap:14px; align-items:center; }
+  .sheet-top img { width:60px; height:60px; border-radius:14px; flex:none; }
+  .sheet h2 { font-size:19px; margin:0; line-height:1.4; }
+  .sheet .sub { color:var(--muted); font-size:15px; margin-top:2px; }
+  .tabs2 { display:flex; gap:6px; margin:16px 0 4px; background:#eef1f0; border-radius:12px; padding:4px; }
+  .tabs2 button { flex:1; border:0; background:transparent; border-radius:9px; padding:8px 4px; font-size:14px; color:var(--muted); cursor:pointer; }
+  .tabs2 button.on { background:#fff; color:var(--main); font-weight:700; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  ol.steps { list-style:none; padding:0; margin:14px 0 0; counter-reset:s; }
+  ol.steps li { counter-increment:s; position:relative; padding:4px 0 12px 44px; }
+  ol.steps li::before { content:counter(s); position:absolute; left:0; top:2px; width:32px; height:32px; border-radius:50%; background:var(--main); color:#fff; font-weight:700; display:grid; place-items:center; font-size:16px; }
+  ol.steps b { color:var(--main-dk); }
+  .key { display:inline-block; border:1px solid var(--line); background:#f4f6f5; border-radius:6px; padding:0 7px; font-weight:700; min-width:26px; text-align:center; }
+  .tip { background:#eef5f2; border-radius:10px; padding:10px 12px; font-size:14px; color:var(--muted); margin-top:2px; }
 </style>
 </head>
 <body>
-<header><div class="in"><h1>大橋國小 親師訊息</h1><button id="setBtn" aria-label="設定">設定</button></div></header>
-<main>
-  <!-- 第一次使用 / 設定 -->
-  <section id="setup" class="card hidden">
-    <h2>您的孩子讀幾年級？</h2>
-    <p class="muted">可複選。只會收到這些年級和全校的訊息。</p>
-    <div class="chips" id="gradeChips"></div>
-    <div style="margin-top:14px"><button class="btn primary" id="saveGrades">確定</button></div>
-  </section>
+<header><div class="in">
+  <button class="hbtn hidden" id="backBtn" aria-label="返回">‹ 返回</button>
+  <h1 id="hTitle">大橋國小 親師訊息</h1>
+  <button class="hbtn bell off" id="bellBtn" aria-label="訊息通知">🔔</button>
+  <button class="hbtn" id="setBtn">設定</button>
+</div></header>
 
-  <!-- 通知狀態 -->
+<!-- 主畫面：通知狀態＋訊息列表 -->
+<main id="homeView">
   <section id="push" class="card hidden"></section>
-
   <div id="list"><p class="empty">載入中…</p></div>
 </main>
 
+<!-- 設定畫面 -->
+<main id="setView" class="hidden">
+  <section class="card">
+    <h2>您的孩子讀幾年級？</h2>
+    <p class="muted" style="margin:0">可複選。只會收到這些年級和全校的訊息。</p>
+    <div class="chips" id="gradeChips"></div>
+    <div class="row"><button class="btn primary" id="saveGrades">儲存</button></div>
+  </section>
+  <section class="card">
+    <h2>訊息通知</h2>
+    <div id="pushSet"></div>
+  </section>
+  <section class="card">
+    <h2>加到手機主畫面</h2>
+    <p class="muted" style="margin:0 0 10px">加到主畫面後，像 App 一樣點圖示就能打開；iPhone 一定要這樣才能收到通知。</p>
+    <button class="btn" id="guideBtn">查看加入步驟</button>
+  </section>
+</main>
+
+<!-- 加到主畫面引導 -->
+<div class="sheet-bg hidden" id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="sheet">
+    <div class="sheet-top">
+      <img src="icon-192.png" alt="">
+      <div><h2 id="gTitle">把「大橋親師訊息」加到手機主畫面</h2>
+        <div class="sub">之後像 App 一樣點圖示就能打開，也能收到學校通知</div></div>
+    </div>
+    <div class="tabs2" id="gTabs">
+      <button data-g="ios-safari">iPhone Safari</button>
+      <button data-g="ios-chrome">iPhone Chrome</button>
+      <button data-g="android">Android</button>
+    </div>
+    <div id="gBody"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:6px">
+      <button class="btn" id="gLater">以後再說</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
 <script>
-  // ↓↓↓ 請改成 Apps Script 網頁應用程式的部署網址（/exec 結尾）
-  const API_URL = 'https://script.google.com/macros/s/請貼上部署ID/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzbkE7EH4mru8ZXyLwPB_A4x2P-xZvkHlZcPfucoAI1xacl3XroI3xK0UOLay8pQQr1/exec';
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -83,44 +145,80 @@
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
   };
+  function toast(msg, ms) {
+    const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add('hidden'), ms || 3500);
+  }
+
   let GRADES = store.get('grades', null);
-  let swReg = null;
+  let swReg = null, installEvt = null;
+
+  // ===== 裝置判斷 =====
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const inApp = /Line\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger/i.test(ua);
+  const iosChrome = isIOS && /CriOS|FxiOS|EdgiOS/.test(ua);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const mobile = isIOS || isAndroid;
+  const pushOK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const iosVer = (() => { const m = /OS (\d+)_(\d+)/.exec(ua); return m ? Number(m[1]) + Number(m[2]) / 100 : 0; })();
+
+  // ===== 畫面切換（設定頁可用「返回」或手機返回手勢回到主畫面）=====
+  function showSettings(push) {
+    $('homeView').classList.add('hidden'); $('setView').classList.remove('hidden');
+    $('backBtn').classList.remove('hidden'); $('setBtn').classList.add('hidden'); $('bellBtn').classList.add('hidden');
+    $('hTitle').textContent = '設定';
+    $('gradeChips').querySelectorAll('input').forEach(x => x.checked = !!(GRADES && GRADES.indexOf(Number(x.value)) >= 0));
+    renderPush();
+    window.scrollTo(0, 0);
+    if (push !== false && history.state !== 'set') history.pushState('set', '');
+  }
+  function showHome() {
+    $('setView').classList.add('hidden'); $('homeView').classList.remove('hidden');
+    $('backBtn').classList.add('hidden'); $('setBtn').classList.remove('hidden'); $('bellBtn').classList.remove('hidden');
+    $('hTitle').textContent = '大橋國小 親師訊息';
+    renderPush();
+    window.scrollTo(0, 0);
+  }
+  function goBack() { if (history.state === 'set') history.back(); else showHome(); }
+  window.addEventListener('popstate', () => { if (history.state === 'set') showSettings(false); else showHome(); });
+  $('setBtn').onclick = () => showSettings();
+  $('backBtn').onclick = goBack;
+  $('bellBtn').onclick = () => showSettings();
 
   // ===== 年級 =====
   $('gradeChips').innerHTML = [1,2,3,4,5,6].map(g => `<label class="chip"><input type="checkbox" value="${g}"><span>${g} 年級</span></label>`).join('');
-  function openSetup() {
-    $('setup').classList.remove('hidden');
-    $('gradeChips').querySelectorAll('input').forEach(x => x.checked = !!(GRADES && GRADES.indexOf(Number(x.value)) >= 0));
-    $('setup').scrollIntoView({ behavior: 'smooth' });
-  }
-  $('setBtn').onclick = () => $('setup').classList.contains('hidden') ? openSetup() : $('setup').classList.add('hidden');
   $('saveGrades').onclick = async () => {
     const g = [...$('gradeChips').querySelectorAll('input:checked')].map(x => Number(x.value));
-    if (!g.length) return alert('請至少選一個年級');
+    if (!g.length) return toast('請至少選一個年級');
     GRADES = g; store.set('grades', g);
-    $('setup').classList.add('hidden');
     const sub = swReg && await swReg.pushManager.getSubscription().catch(() => null);
     if (sub) await sendSub(sub).catch(() => {});
-    renderPush(); load();
+    toast('已儲存：' + g.map(x => x + '年級').join('、'));
+    goBack();
+    load();
   };
 
   // ===== 通知 =====
-  const ua = navigator.userAgent;
-  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const inApp = /Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua);
-  const pushOK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-
   function b64ToBytes(b64) {
     const pad = '='.repeat((4 - b64.length % 4) % 4);
     const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
     return Uint8Array.from(raw, c => c.charCodeAt(0));
   }
-
+  async function apiGet(q) {
+    let r;
+    try { r = await fetch(API_URL + q); } catch (e) { throw new Error('連不到學校伺服器，請確認網路後再試'); }
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error(j.error || '學校伺服器沒有回應，請稍後再試');
+    return j;
+  }
   async function post(body) {
-    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error || '連線失敗');
+    let r;
+    try { r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); }
+    catch (e) { throw new Error('連不到學校伺服器，請確認網路後再試'); }
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error(j.error || '學校伺服器沒有回應，請稍後再試');
     return j;
   }
   function sendSub(sub) {
@@ -128,68 +226,64 @@
     return post({ action: 'subscribe', sub: sub.toJSON(), grades: GRADES || 'all', ua: ua.slice(0, 120) });
   }
 
-  async function enablePush() {
-    if (!swReg) { alert('瀏覽器尚未準備好，請重新整理後再試。'); return; }
+  async function enablePush(btn) {
+    if (!swReg) { toast('瀏覽器尚未準備好，請關掉重新打開再試'); return; }
+    if (btn) { btn.disabled = true; btn.textContent = '開啟中…'; }
     try {
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') { renderPush(); return; }
-      const r = await fetch(API_URL + '?api=vapid').then(x => x.json());
-      if (!r.ok || !r.key) throw new Error('取得金鑰失敗');
+      const r = await apiGet('?api=vapid');
       let sub = await swReg.pushManager.getSubscription();
       if (sub) await sub.unsubscribe().catch(() => {});
       sub = await swReg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(r.key) });
       store.set('vapid', r.key);
       await sendSub(sub);
       store.set('pushOn', true);
-    } catch (e) { alert('開啟通知失敗：' + e.message + '\n請稍後再試一次。'); }
+      toast('✓ 已開啟通知', 3000);
+    } catch (e) { toast('開啟通知失敗：' + e.message, 6000); }
     renderPush();
   }
 
   async function disablePush() {
     if (!confirm('關閉後就不會再收到學校通知（網頁上仍可查看訊息）。確定關閉？')) return;
-    const sub = await swReg.pushManager.getSubscription().catch(() => null);
+    const sub = swReg && await swReg.pushManager.getSubscription().catch(() => null);
     if (sub) { await post({ action: 'unsubscribe', sub: sub.toJSON() }).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
     store.set('pushOn', false);
+    toast('已關閉通知');
     renderPush();
   }
 
-  async function renderPush() {
-    const box = $('push');
-    box.classList.remove('hidden');
-    if (inApp) {
-      box.innerHTML = `<h2>收不到通知？</h2><div class="notice">您是從 LINE 或 Facebook 裡開啟的。請點右上角「⋯」選「用預設瀏覽器開啟」（iPhone 選 Safari、Android 選 Chrome），才能開啟通知。</div>`;
-      return;
-    }
-    if (isIOS && !standalone) {
-      box.innerHTML = `<h2>iPhone 開啟通知的方法</h2>
-        <ol class="steps"><li>用 <b>Safari</b> 開啟本頁</li><li>按下方的「分享」按鈕 <span aria-hidden="true">⬆︎</span></li><li>選「<b>加入主畫面</b>」</li><li>回到主畫面，點「大橋親師訊息」圖示打開，再按「開啟訊息通知」</li></ol>
-        <p class="muted">需要 iOS 16.4 以上。不加入主畫面也可以直接在這裡看訊息。</p>`;
-      return;
-    }
-    if (!pushOK) {
-      box.innerHTML = `<div class="notice">這個瀏覽器不支援通知，請改用 Chrome（Android）或 Safari（iPhone）。您仍可在這裡查看訊息。</div>`;
-      return;
-    }
-    if (Notification.permission === 'denied') {
-      box.innerHTML = `<h2>通知已被封鎖</h2><div class="notice">請到手機的「設定」→ 通知（或瀏覽器的網站設定），允許本網站通知後重新整理。</div>`;
-      return;
-    }
+  /** 回傳目前通知狀態的說明 HTML 與狀態代碼 */
+  async function pushState() {
+    if (inApp) return { s: 'inapp', html: `<div class="notice">您是從 LINE 或 Facebook 裡打開的，這裡不能開通知。請點右上角選單，選「用預設瀏覽器開啟」（iPhone 用 Safari、Android 用 Chrome）。</div>` };
+    if (isIOS && !standalone) return { s: 'ios-browser', html: `<div class="notice">iPhone 要先把本網頁<b>加到主畫面</b>，再<b>從主畫面的圖示打開</b>，才能開啟通知${iosVer && iosVer < 16.4 ? '（您的系統版本太舊，需要 iOS 16.4 以上）' : ''}。</div><div class="row"><button class="btn primary" data-act="guide">查看加入步驟</button></div>` };
+    if (!pushOK) return { s: 'nosupport', html: `<div class="notice">這個瀏覽器不支援通知，請改用 Chrome（Android）或 Safari（iPhone）。您仍可在這裡查看訊息。</div>` };
+    if (Notification.permission === 'denied') return { s: 'denied', html: `<div class="notice">通知被設成「不允許」了。<br>${isIOS ? 'iPhone：設定 → 通知 → 大橋親師訊息 → 允許通知' : 'Android：長按主畫面圖示 → 應用程式資訊 → 通知 → 開啟'}<br>改好後重新打開本網頁。</div>` };
     const sub = swReg && await swReg.pushManager.getSubscription().catch(() => null);
     const gl = GRADES ? GRADES.map(g => g + '年級').join('、') : '全部年級';
-    if (sub && Notification.permission === 'granted') {
-      box.innerHTML = `<div class="ok">✓ 已開啟通知：${esc(gl)} 與全校訊息</div>
-        <div style="margin-top:8px"><button class="btn" id="offBtn" style="font-size:14px;padding:6px 12px">關閉通知</button></div>`;
-      $('offBtn').onclick = disablePush;
-    } else {
-      box.innerHTML = `<h2>接收學校通知</h2><p class="muted">開啟後，學校發布 ${esc(gl)} 或全校訊息時，手機會跳出通知。</p>
-        <button class="btn primary" id="onBtn">開啟訊息通知</button>`;
-      $('onBtn').onclick = enablePush;
-    }
+    if (sub && Notification.permission === 'granted') return { s: 'on', html: `<div class="ok">✓ 已開啟通知：${esc(gl)}與全校訊息</div><div class="row"><button class="btn" data-act="off">關閉通知</button></div>` };
+    return { s: 'off', html: `<p class="muted" style="margin:0">開啟後，學校發布 ${esc(gl)} 或全校訊息時，手機會跳出通知。</p><div class="row"><button class="btn primary" data-act="on">開啟訊息通知</button></div>` };
   }
 
-  /** 每次打開都確認訂閱還在（金鑰更換或瀏覽器重設時自動補上）*/
+  async function renderPush() {
+    const st = await pushState();
+    $('bellBtn').classList.toggle('on', st.s === 'on');
+    $('bellBtn').classList.toggle('off', st.s !== 'on');
+    $('bellBtn').setAttribute('aria-label', st.s === 'on' ? '通知已開啟' : '通知未開啟');
+    // 主畫面：只有還沒開通知時才顯示提醒卡
+    const home = $('push');
+    if (st.s === 'on') home.classList.add('hidden');
+    else { home.innerHTML = '<h2>接收學校通知</h2>' + st.html; home.classList.remove('hidden'); }
+    $('pushSet').innerHTML = st.html;
+    document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+      const a = b.dataset.act;
+      if (a === 'on') enablePush(b); else if (a === 'off') disablePush(); else if (a === 'guide') openGuide();
+    });
+  }
+
+  /** 每次打開都確認訂閱還在（瀏覽器重設時自動補上）*/
   async function keepAlive() {
-    if (!swReg || Notification.permission !== 'granted' || !store.get('pushOn', false)) return;
+    if (!swReg || !pushOK || Notification.permission !== 'granted' || !store.get('pushOn', false)) return;
     try {
       let sub = await swReg.pushManager.getSubscription();
       if (!sub) {
@@ -202,6 +296,73 @@
       }
     } catch (_) {}
   }
+
+  // ===== 加到主畫面引導（依瀏覽器顯示對應步驟，參考府城班會資訊說明）=====
+  const GUIDES = {
+    'ios-safari': `<ol class="steps">
+        <li>點畫面最下面<b>網址列左邊</b>的 <span class="key">≡</span><div class="tip">舊版 iPhone 沒有 ≡：直接點最下面一排中間的<b>分享</b> <span class="key">⬆</span>，跳到第 3 步。</div></li>
+        <li>選單最上面點「<b>分享</b>」</li>
+        <li>點右下角向下箭頭的「<b>檢視較多</b>」<div class="tip">已經看得到「加入主畫面」就直接點它。</div></li>
+        <li>點「<b>加入主畫面</b>」（看不到就把清單往上推）</li>
+        <li>確認「<b>打開為網頁 App</b>」是綠色，再點右上角藍色的「<b>加入</b>」</li>
+        <li>回到手機主畫面，點綠色的「<b>大橋親師訊息</b>」圖示打開，再按<b>開啟訊息通知</b></li>
+      </ol>`,
+    'ios-chrome': `<ol class="steps">
+        <li>點<b>網址列右邊</b>方框加向上箭頭的「<b>分享</b>」 <span class="key">⬆</span></li>
+        <li>在選單裡找到「<b>加入主畫面</b>」<div class="tip">看不到？把選單往上推，或點「檢視較多」。</div></li>
+        <li>確認「<b>打開為網頁 App</b>」是綠色，再點右上角「<b>加入</b>」</li>
+        <li>回到手機主畫面，點綠色的「<b>大橋親師訊息</b>」圖示打開，再按<b>開啟訊息通知</b></li>
+      </ol>`,
+    'android': `<div id="gInstall" class="hidden" style="margin-top:14px"><button class="btn primary block" id="gInstallBtn">一鍵加到主畫面</button><p class="muted" style="text-align:center;margin:6px 0 0">按了沒反應的話，請照下面的步驟做</p></div>
+      <ol class="steps">
+        <li>用 <b>Chrome</b> 打開本網頁，點右上角的 <span class="key">⋮</span>（三個點）</li>
+        <li>點「<b>加到主畫面</b>」<div class="tip">有些手機寫的是「安裝應用程式」，點哪一個都可以。</div></li>
+        <li>跳出確認視窗後，點「<b>安裝</b>」（有些手機是「新增」）</li>
+        <li>回到手機主畫面，點綠色的「<b>大橋親師訊息</b>」圖示打開，再按<b>開啟訊息通知</b></li>
+      </ol>`,
+    'inapp': `<div class="notice" style="margin-top:14px">您是從 <b>LINE</b> 或 Facebook 裡打開的，這裡<b>不能</b>加到主畫面，也不能開通知。</div>
+      <ol class="steps">
+        <li>點右上角的選單（<span class="key">⋮</span> 或 <span class="key">⋯</span>）</li>
+        <li>選「<b>用預設瀏覽器開啟</b>」或「在 Safari / Chrome 中開啟」</li>
+        <li>在瀏覽器打開後，會再顯示加到主畫面的步驟</li>
+      </ol>`
+  };
+  function guideKind() {
+    if (inApp) return 'inapp';
+    if (isIOS) return iosChrome ? 'ios-chrome' : 'ios-safari';
+    return 'android';
+  }
+  function setGuide(kind) {
+    $('gBody').innerHTML = GUIDES[kind];
+    document.querySelectorAll('#gTabs button').forEach(b => b.classList.toggle('on', b.dataset.g === kind));
+    $('gTabs').classList.toggle('hidden', kind === 'inapp');
+    const ib = $('gInstall');
+    if (ib && installEvt) { ib.classList.remove('hidden'); $('gInstallBtn').onclick = doInstall; }
+  }
+  function openGuide() {
+    setGuide(guideKind());
+    $('guide').classList.remove('hidden');
+  }
+  function closeGuide() { $('guide').classList.add('hidden'); }
+  document.querySelectorAll('#gTabs button').forEach(b => b.onclick = () => setGuide(b.dataset.g));
+  $('gLater').onclick = () => { store.set('guideLater', Date.now()); closeGuide(); };
+  $('guide').addEventListener('click', (e) => { if (e.target === $('guide')) { store.set('guideLater', Date.now()); closeGuide(); } });
+  $('guideBtn').onclick = openGuide;
+
+  // Android Chrome 可以直接跳出安裝視窗
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); installEvt = e;
+    const ib = $('gInstall');
+    if (ib) { ib.classList.remove('hidden'); $('gInstallBtn').onclick = doInstall; }
+  });
+  async function doInstall() {
+    if (!installEvt) return;
+    installEvt.prompt();
+    const r = await installEvt.userChoice.catch(() => null);
+    installEvt = null;
+    if (r && r.outcome === 'accepted') { closeGuide(); toast('已加到主畫面，請從主畫面的圖示打開', 5000); }
+  }
+  window.addEventListener('appinstalled', () => { store.set('installed', true); closeGuide(); });
 
   // ===== 訊息列表 =====
   function linkify(s) { return esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
@@ -242,27 +403,32 @@
     if (cached) render(cached);
     try {
       const q = GRADES ? GRADES.join(',') : '';
-      const r = await fetch(`${API_URL}?api=list&grades=${encodeURIComponent(q)}`).then(x => x.json());
-      if (!r.ok) throw new Error(r.error);
+      const r = await apiGet(`?api=list&grades=${encodeURIComponent(q)}`);
       store.set('cache', r.messages);
       render(r.messages);
     } catch (e) {
-      if (!cached) $('list').innerHTML = '<p class="empty">暫時無法載入訊息，請稍後下拉重新整理。</p>';
+      if (!cached) $('list').innerHTML = `<p class="empty">${esc(e.message)}</p>`;
     }
   }
 
-  window.addEventListener('hashchange', focusHash);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+  window.addEventListener('hashchange', () => { if (!$('homeView').classList.contains('hidden')) focusHash(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); renderPush(); } });
 
   // ===== 啟動 =====
   (async function start() {
     if ('serviceWorker' in navigator) {
       try { swReg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; } catch (_) {}
     }
-    if (!GRADES) openSetup();
-    renderPush();
+    showHome();
     keepAlive();
     load();
+    // 第一次：先選年級
+    if (!GRADES) showSettings();
+    // 手機瀏覽器（還沒加到主畫面）：第一次打開顯示加入步驟；按「以後再說」三天內不再跳出
+    const later = store.get('guideLater', 0);
+    if (mobile && !standalone && !store.get('installed', false) && Date.now() - later > 3 * 86400000) {
+      setTimeout(openGuide, GRADES ? 300 : 1200);
+    }
   })();
 </script>
 </body>
